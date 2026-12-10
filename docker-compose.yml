@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: study-record-db
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - study-record-data:/var/lib/postgresql/data
+
+volumes:
+  study-record-data:
