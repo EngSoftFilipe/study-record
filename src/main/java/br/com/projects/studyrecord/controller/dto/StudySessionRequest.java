@@ -1,5 +1,6 @@
 package br.com.projects.studyrecord.controller.dto;
 
+import br.com.projects.studyrecord.model.StudySession;
 import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
@@ -17,4 +18,11 @@ public record StudySessionRequest(
         @Size(max = 500, message = "Limite de 500 caracteres atingido")
         String note){
 
+        public StudySession toEntity(){
+            StudySession session = new StudySession();
+            session.setDate(date);
+            session.setMinutes(minutes);
+            session.setNote(note);
+            return session;
+        }
 }
