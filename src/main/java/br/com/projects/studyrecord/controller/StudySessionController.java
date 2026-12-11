@@ -1,15 +1,18 @@
 package br.com.projects.studyrecord.controller;
 
 import br.com.projects.studyrecord.controller.dto.StudySessionRequest;
+import br.com.projects.studyrecord.controller.dto.StudySessionResponse;
 import br.com.projects.studyrecord.model.StudySession;
 import br.com.projects.studyrecord.service.StudySessionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -30,5 +33,12 @@ public class StudySessionController {
                 .buildAndExpand(session.getId())
                 .toUri();
         return ResponseEntity.created(location).build();
+    }
+
+    @GetMapping
+    public ResponseEntity<PagedModel<StudySessionResponse>> getAll(
+            @PageableDefault(size = 10, sort = "date", direction = Sort.Direction.DESC) Pageable pageable){
+        Page<StudySessionResponse> page = service.getAll(pageable);
+        return ResponseEntity.ok(new PagedModel<>(page));
     }
 }
