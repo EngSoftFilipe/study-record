@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/study-sessions")
@@ -40,5 +41,11 @@ public class StudySessionController {
             @PageableDefault(size = 10, sort = "date", direction = Sort.Direction.DESC) Pageable pageable){
         Page<StudySessionResponse> page = service.getAll(pageable);
         return ResponseEntity.ok(new PagedModel<>(page));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<StudySessionResponse> getById(@PathVariable UUID id){
+        StudySessionResponse session = service.getById(id);
+        return ResponseEntity.ok(session);
     }
 }
