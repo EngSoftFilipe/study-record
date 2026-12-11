@@ -2,6 +2,13 @@ spring:
   application:
     name: study-record
 
+  main:
+    banner-mode: off
+
+  output:
+    ansi:
+      enabled: detect
+
   config:
     import: optional:file:.env[.properties]
 
@@ -14,3 +21,8 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+  data:
+    web:
+      pageable:
+        max-page-size: 100
