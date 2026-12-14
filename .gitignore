@@ -32,6 +32,14 @@ build/
 ### VS Code ###
 .vscode/
 
+### Sistema operacional ###
+Thumbs.db
+desktop.ini
+.DS_Store
+
+### Logs ###
+*.log
+
 ### Variáveis de ambiente ###
 .env
 .env.*
