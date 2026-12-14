@@ -16,7 +16,9 @@
 **POST** `/study-sessions`
 
 Recebe:
+```json
 { "date": "2026-12-09", "minutes": 120, "note": "Controller do cadastro" }
+```
 
 Respostas:
 - 201 Created: sessão criada, com o cabeçalho Location apontando para ela
@@ -27,23 +29,30 @@ Respostas:
 **GET** `/study-sessions`
 
 Parâmetros opcionais (na URL):
+- date: filtra as sessões de um dia, no formato ano-mês-dia, ex: `date=2026-12-09`
 - page: número da página, começando em 0 (padrão: 0)
 - size: quantidade de sessões por página (padrão: 10, máximo: 100)
 - sort: campo e direção da ordenação, ex: `sort=minutes,asc` (padrão: `date,desc`)
 
-Exemplo: `/study-sessions?page=0&size=20`
+Exemplos:
+- `/study-sessions?page=0&size=20`
+- `/study-sessions?date=2026-12-09`
 
-Resposta 200 OK:
+Respostas:
+- 200 OK: página de sessões
+```json
 {
-"content": [
-{ "id": "a08ce84e-0361-4df2-8d28-f24242d75826", "date": "2026-12-09", "minutes": 120, "note": "Controller do cadastro" }
-],
-"page": { "size": 20, "number": 0, "totalElements": 1, "totalPages": 1 }
+  "content": [
+    { "id": "a08ce84e-0361-4df2-8d28-f24242d75826", "date": "2026-12-09", "minutes": 120, "note": "Controller do cadastro" }
+  ],
+  "page": { "size": 20, "number": 0, "totalElements": 1, "totalPages": 1 }
 }
+```
+- 400 Bad Request: date fora do formato ano-mês-dia
 
 Observações:
 - size acima de 100 é reduzido para 100
-- página sem resultados retorna 200 com "content" vazio
+- página sem resultados (ou data sem sessões) retorna 200 com "content" vazio
 
 ### Buscar sessão por id
 
@@ -51,7 +60,11 @@ Observações:
 
 Respostas:
 - 200 OK: sessão encontrada
-  { "id": "a08ce84e-0361-4df2-8d28-f24242d75826", "date": "2026-12-09", "minutes": 120, "note": "Controller do cadastro" }
+```json
+{ "id": "a08ce84e-0361-4df2-8d28-f24242d75826", "date": "2026-12-09", "minutes": 120, "note": "Controller do cadastro" }
+```
 - 400 Bad Request: id não está no formato UUID
 - 404 Not Found: sessão não existe
-  { "title": "Not Found", "status": 404, "detail": "Sessão de estudos não encontrada.", "instance": "/study-sessions/{id}" }
+```json
+{ "title": "Not Found", "status": 404, "detail": "Sessão de estudos não encontrada.", "instance": "/study-sessions/{id}" }
+```

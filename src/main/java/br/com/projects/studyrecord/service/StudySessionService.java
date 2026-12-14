@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Service
@@ -23,8 +24,16 @@ public class StudySessionService {
         return repository.save(session);
     }
 
-    public Page<StudySessionResponse> getAll(Pageable pageable){
+    public Page<StudySessionResponse> getAll(LocalDate date, Pageable pageable){
+        if(date != null){
+            return getByDate(date, pageable);
+        }
         return repository.findAll(pageable)
+                .map(StudySessionResponse::fromEntity);
+    }
+
+    private Page<StudySessionResponse> getByDate(LocalDate date, Pageable pageable){
+        return repository.findByDate(date, pageable)
                 .map(StudySessionResponse::fromEntity);
     }
 
