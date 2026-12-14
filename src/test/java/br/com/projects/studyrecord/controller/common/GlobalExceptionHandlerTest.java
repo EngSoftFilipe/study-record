@@ -1,0 +1,28 @@
+package br.com.projects.studyrecord.controller.common;
+
+import br.com.projects.studyrecord.exceptions.StudySessionNotFoundException;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class GlobalExceptionHandlerTest {
+
+    private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
+
+    @Test
+    @DisplayName("Deve transformar a sessão não encontrada em 404 com a mensagem da exceção")
+    void shouldReturnNotFoundWithExceptionMessage() {
+        StudySessionNotFoundException exception =
+                new StudySessionNotFoundException("Sessão de estudos não encontrada.");
+
+        ResponseEntity<ProblemDetail> response = handler.handleStudySessionNotFound(exception);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals(404, response.getBody().getStatus());
+        assertEquals("Sessão de estudos não encontrada.", response.getBody().getDetail());
+    }
+}
