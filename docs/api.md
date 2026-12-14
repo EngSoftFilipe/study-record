@@ -5,6 +5,12 @@
 - URL base (local): `http://localhost:8080`
 - Formato: a API recebe e devolve JSON
 - Datas: sempre no formato ano-mês-dia, ex: `2026-12-09`
+- Erros: todas as respostas de erro seguem o formato ProblemDetail (RFC 9457), sem detalhes internos da aplicação
+
+Exemplo de erro:
+```json
+{ "title": "Bad Request", "status": 400, "detail": "Failed to convert 'id' with value: 'abc'" }
+```
 
 ## Study Session
 
