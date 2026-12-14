@@ -11,11 +11,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @RestController
@@ -38,8 +40,9 @@ public class StudySessionController {
 
     @GetMapping
     public ResponseEntity<PagedModel<StudySessionResponse>> getAll(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @PageableDefault(size = 10, sort = "date", direction = Sort.Direction.DESC) Pageable pageable){
-        Page<StudySessionResponse> page = service.getAll(pageable);
+        Page<StudySessionResponse> page = service.getAll(date, pageable);
         return ResponseEntity.ok(new PagedModel<>(page));
     }
 
