@@ -1,5 +1,11 @@
 # Study Record - Contrato da API (Versão em Markdown)
 
+## Informações gerais
+
+- URL base (local): `http://localhost:8080`
+- Formato: a API recebe e devolve JSON
+- Datas: sempre no formato ano-mês-dia, ex: `2026-12-09`
+
 ## Study Session
 
 | Campo   | Tipo   | Obrigatório | Observação             |
@@ -15,13 +21,16 @@
 
 **POST** `/study-sessions`
 
+Cabeçalho obrigatório: `Content-Type: application/json`
+
 Recebe:
 ```json
 { "date": "2026-12-09", "minutes": 120, "note": "Controller do cadastro" }
 ```
 
 Respostas:
-- 201 Created: sessão criada, com o cabeçalho Location apontando para ela
+- 201 Created: sessão criada, sem corpo, com o cabeçalho Location apontando para ela
+  ex: `Location: http://localhost:8080/study-sessions/a08ce84e-0361-4df2-8d28-f24242d75826`
 - 400 Bad Request: campo inválido (ex: minutes negativo, date no futuro, date ausente)
 
 ### Listar sessões
