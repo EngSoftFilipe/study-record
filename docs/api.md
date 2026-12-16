@@ -102,3 +102,12 @@ Respostas:
 ```
 - 400 Bad Request: campo inválido, JSON ausente ou data fora do formato ano-mês-dia
 - 404 Not Found: sessão não existe
+
+### Remover sessão
+
+**DELETE** `/study-sessions/{id}`
+
+Respostas:
+- 204 No Content: sessão removida, sem corpo
+- 400 Bad Request: id não está no formato UUID
+- 404 Not Found: sessão não existe (inclusive se já tiver sido removida)
