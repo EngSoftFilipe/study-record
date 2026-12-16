@@ -51,4 +51,10 @@ public class StudySessionController {
         StudySessionResponse session = service.getById(id);
         return ResponseEntity.ok(session);
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<StudySessionResponse> update(@PathVariable UUID id, @RequestBody @Valid StudySessionRequest request){
+        StudySessionResponse session = service.update(id, request);
+        return ResponseEntity.ok(session);
+    }
 }

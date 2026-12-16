@@ -42,4 +42,14 @@ public class StudySessionService {
                 .map(StudySessionResponse::fromEntity)
                 .orElseThrow(() -> new StudySessionNotFoundException("Sessão de estudos não encontrada."));
     }
+
+    public StudySessionResponse update(UUID id, StudySessionRequest request){
+        StudySession session = repository.findById(id)
+                .orElseThrow(() -> new StudySessionNotFoundException("Sessão de estudos não encontrada."));
+        session.setDate(request.date());
+        session.setMinutes(request.minutes());
+        session.setNote(request.note());
+        StudySession saved = repository.save(session);
+        return StudySessionResponse.fromEntity(saved);
+    }
 }

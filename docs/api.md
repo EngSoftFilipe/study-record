@@ -83,3 +83,22 @@ Respostas:
 ```json
 { "title": "Not Found", "status": 404, "detail": "Sessão de estudos não encontrada.", "instance": "/study-sessions/{id}" }
 ```
+
+### Atualizar sessão
+
+**PUT** `/study-sessions/{id}`
+
+Cabeçalho obrigatório: `Content-Type: application/json`
+
+Recebe (todos os campos, com as mesmas regras do cadastro):
+```json
+{ "date": "2026-12-15", "minutes": 90, "note": "Revisão do PUT" }
+```
+
+Respostas:
+- 200 OK: sessão atualizada
+```json
+{ "id": "a08ce84e-0361-4df2-8d28-f24242d75826", "date": "2026-12-15", "minutes": 90, "note": "Revisão do PUT" }
+```
+- 400 Bad Request: campo inválido, JSON ausente ou data fora do formato ano-mês-dia
+- 404 Not Found: sessão não existe
