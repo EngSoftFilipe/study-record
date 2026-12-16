@@ -54,4 +54,8 @@ public class StudySessionService {
         return repository.findById(id)
                 .orElseThrow(() -> new StudySessionNotFoundException("Sessão de estudos não encontrada."));
     }
+
+    public void delete(UUID id){
+        repository.delete(findSessionOrThrow(id));
+    }
 }
