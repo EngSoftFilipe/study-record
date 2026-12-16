@@ -38,18 +38,20 @@ public class StudySessionService {
     }
 
     public StudySessionResponse getById(UUID id){
-        return repository.findById(id)
-                .map(StudySessionResponse::fromEntity)
-                .orElseThrow(() -> new StudySessionNotFoundException("Sessão de estudos não encontrada."));
+        return StudySessionResponse.fromEntity(findSessionOrThrow(id));
     }
 
     public StudySessionResponse update(UUID id, StudySessionRequest request){
-        StudySession session = repository.findById(id)
-                .orElseThrow(() -> new StudySessionNotFoundException("Sessão de estudos não encontrada."));
+        StudySession session = findSessionOrThrow(id);
         session.setDate(request.date());
         session.setMinutes(request.minutes());
         session.setNote(request.note());
         StudySession saved = repository.save(session);
         return StudySessionResponse.fromEntity(saved);
+    }
+
+    private StudySession findSessionOrThrow(UUID id){
+        return repository.findById(id)
+                .orElseThrow(() -> new StudySessionNotFoundException("Sessão de estudos não encontrada."));
     }
 }
