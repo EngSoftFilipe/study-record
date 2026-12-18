@@ -14,12 +14,14 @@ Exemplo de erro:
 
 ## Study Session
 
-| Campo   | Tipo   | Obrigatório | Observação             |
-|---------|--------|-------------|------------------------|
-| id      | UUID   | gerado      | criado pelo sistema    |
-| date    | data   | sim         | não pode ser futura    |
-| minutes | número | sim         | de 0 a 1440 (0h - 24h) |
-| note    | texto  | não         | até 500 caracteres     |
+| Campo   | Tipo   | Obrigatório | Observação                                |
+|---------|--------|-------------|-------------------------------------------|
+| id      | UUID   | gerado      | criado pelo sistema                       |
+| date    | data   | sim         | não pode ser futura, uma sessão por data  |
+| minutes | número | sim         | de 0 a 1440 (0h - 24h)                    |
+| note    | texto  | não         | até 500 caracteres                        |
+
+Regra: só pode existir uma sessão por data. Para adicionar mais tempo a um dia já registrado, use o PUT.
 
 ## Endpoints
 
@@ -38,6 +40,10 @@ Respostas:
 - 201 Created: sessão criada, sem corpo, com o cabeçalho Location apontando para ela
   ex: `Location: http://localhost:8080/study-sessions/a08ce84e-0361-4df2-8d28-f24242d75826`
 - 400 Bad Request: campo inválido (ex: minutes negativo, date no futuro, date ausente)
+- 409 Conflict: já existe uma sessão registrada nesta data
+```json
+{ "title": "Conflict", "status": 409, "detail": "Já existe uma sessão registrada nesta data." }
+```
 
 ### Listar sessões
 
@@ -102,6 +108,13 @@ Respostas:
 ```
 - 400 Bad Request: campo inválido, JSON ausente ou data fora do formato ano-mês-dia
 - 404 Not Found: sessão não existe
+- 409 Conflict: a nova data já pertence a outra sessão
+```json
+{ "title": "Conflict", "status": 409, "detail": "Já existe uma sessão registrada nesta data." }
+```
+
+Observação:
+- manter a mesma data da própria sessão não gera conflito; repetir o mesmo PUT sempre retorna 200 com o mesmo resultado (idempotente)
 
 ### Remover sessão
 
