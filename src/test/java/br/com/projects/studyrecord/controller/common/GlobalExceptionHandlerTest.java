@@ -1,5 +1,6 @@
 package br.com.projects.studyrecord.controller.common;
 
+import br.com.projects.studyrecord.exceptions.StudySessionAlreadyExistsException;
 import br.com.projects.studyrecord.exceptions.StudySessionNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,5 +25,18 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals(404, response.getBody().getStatus());
         assertEquals("Sessão de estudos não encontrada.", response.getBody().getDetail());
+    }
+
+    @Test
+    @DisplayName("Deve transformar a sessão duplicada em 409 com a mensagem da exceção")
+    void shouldReturnConflictWithExceptionMessage() {
+        StudySessionAlreadyExistsException exception =
+                new StudySessionAlreadyExistsException("Já existe uma sessão registrada nesta data.");
+
+        ResponseEntity<ProblemDetail> response = handler.handleStudySessionAlreadyExists(exception);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals(409, response.getBody().getStatus());
+        assertEquals("Já existe uma sessão registrada nesta data.", response.getBody().getDetail());
     }
 }
