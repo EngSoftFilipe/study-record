@@ -15,7 +15,8 @@ Regra principal: **só existe uma sessão por data**. Para somar mais tempo a um
 - Cadastro, listagem, busca, atualização e remoção de sessões (CRUD completo)
 - Listagem paginada e ordenada, com filtro por data
 - Uma sessão por dia, garantida pelo banco, com resposta 409 em caso de repetição
-- Validação dos dados de entrada (data não pode ser futura, minutos entre 0 e 1440, nota até 500 caracteres)
+- Cadastro de usuário com e-mail e senha
+- Validação dos dados de entrada (data não pode ser futura, minutos entre 0 e 1440, nota até 500 caracteres, formato do e-mail, tamanho da senha)
 - Respostas de erro padronizadas em ProblemDetail (RFC 9457), sem expor stack trace ou SQL
 
 ## Tecnologias
@@ -24,6 +25,7 @@ Regra principal: **só existe uma sessão por data**. Para somar mais tempo a um
 - Spring Boot 4 (Web MVC, Data JPA, Validation)
 - PostgreSQL 17
 - Flyway (versionamento do banco)
+- Spring Security Crypto (hash de senha com BCrypt)
 - Docker Compose (banco local)
 - Lombok
 - JUnit 5
@@ -37,6 +39,7 @@ Regra principal: **só existe uma sessão por data**. Para somar mais tempo a um
 | GET    | `/study-sessions/{id}` | Busca uma sessão pelo id          | 200     |
 | PUT    | `/study-sessions/{id}` | Atualiza uma sessão               | 200     |
 | DELETE | `/study-sessions/{id}` | Remove uma sessão                 | 204     |
+| POST   | `/users`               | Cadastra um usuário               | 201     |
 
 Exemplo de cadastro:
 
@@ -53,6 +56,8 @@ O contrato completo, com parâmetros, exemplos e todas as respostas de erro, est
 
 - **Uma sessão por dia no banco, não só no código.** A regra é uma constraint `UNIQUE` na coluna `date`. O service traduz a violação para uma exceção de negócio, e o handler global responde 409. Assim são feitas uma ida só ao banco e não há condição de corrida entre requisições simultâneas, o que aconteceria com um `exists` antes do `save`.
 - **Erros sem vazamento de detalhes internos.** O handler global estende `ResponseEntityExceptionHandler`, então até os erros do próprio Spring (JSON inválido, id fora do formato UUID, método não suportado) saem em ProblemDetail, sem trace.
+- **Senha guardada como hash.** O service aplica BCrypt antes de salvar, então a senha original nunca chega ao banco. Ela também não aparece nas respostas nem no `toString()` do DTO, para não vazar em log.
+- **E-mail como login.** É único por natureza e difícil de esquecer, ao contrário de um nome de usuário. É salvo em minúsculas, para que a mesma conta não seja criada duas vezes.
 - **DTOs na entrada e na saída.** A entidade nunca é exposta diretamente. O id vem sempre da URL, nunca do corpo da requisição.
 - **Banco versionado com Flyway.** O Hibernate só valida o schema (`ddl-auto: validate`). Toda mudança na estrutura do banco é uma migration nova, e as já aplicadas nunca são editadas.
 - **Paginação com limite.** O tamanho da página tem teto de 100 itens, para que uma requisição não consiga pedir a tabela inteira.
@@ -93,8 +98,8 @@ A API sobe em `http://localhost:8080`, e o Flyway cria as tabelas automaticament
 ./mvnw test
 ```
 
-- Testes unitários do controller, do handler global e do DTO, com JUnit e um service falso escrito à mão
-- `StudyRecordApplicationTests` sobe o contexto completo e precisa do banco rodando
+- Testes unitários do controller, do handler global e dos DTOs, com JUnit e um service falso escrito à mão
+- `UserServiceTest` e `StudyRecordApplicationTests` sobem o contexto completo e precisam do banco rodando
 
 Uma refatoração dos testes com Mockito e `@WebMvcTest` está planejada.
 
@@ -102,11 +107,12 @@ Uma refatoração dos testes com Mockito e `@WebMvcTest` está planejada.
 
 ```
 src/main/java/br/com/projects/studyrecord
+├── config               # configurações do Spring
 ├── controller           # endpoints HTTP
 │   ├── common           # handler global de erros
 │   └── dto              # objetos de entrada e saída
 ├── exceptions           # exceções de negócio
-├── model                # entidade JPA
+├── model                # entidades JPA
 ├── repository           # acesso ao banco (Spring Data)
 └── service              # regras de negócio
 
@@ -122,6 +128,7 @@ src/main/resources
 - [ ] Documentação interativa com Swagger/OpenAPI
 - [ ] Testes com Mockito e `@WebMvcTest`
 - [ ] Autenticação com Spring Security e JWT, com sessões por usuário
+- [ ] Confirmação de conta por e-mail
 
 ## Autor
 
