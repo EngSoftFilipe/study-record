@@ -124,3 +124,36 @@ Respostas:
 - 204 No Content: sessão removida, sem corpo
 - 400 Bad Request: id não está no formato UUID
 - 404 Not Found: sessão não existe (inclusive se já tiver sido removida)
+
+## User
+
+| Campo    | Tipo  | Obrigatório | Observação                                            |
+|----------|-------|-------------|-------------------------------------------------------|
+| id       | UUID  | gerado      | criado pelo sistema                                   |
+| email    | texto | sim         | formato de e-mail, até 255 caracteres, único          |
+| password | texto | sim         | de 8 a 72 caracteres, nunca é devolvida nas respostas |
+
+Regras:
+- o e-mail é salvo em letras minúsculas: `Usuario@Exemplo.com` e `usuario@exemplo.com` são a mesma conta
+- a senha é salva apenas como hash (BCrypt)
+
+## Endpoints de usuário
+
+### Cadastrar usuário
+
+**POST** `/users`
+
+Cabeçalho obrigatório: `Content-Type: application/json`
+
+Recebe:
+```json
+{ "email": "usuario@exemplo.com", "password": "senha-de-exemplo" }
+```
+
+Respostas:
+- 201 Created: usuário criado, sem corpo
+- 400 Bad Request: campo inválido (ex: e-mail fora do formato, senha com menos de 8 caracteres)
+- 409 Conflict: cadastro não concluído
+```json
+{ "title": "Conflict", "status": 409, "detail": "Não foi possível concluir o cadastro com esses dados." }
+```
