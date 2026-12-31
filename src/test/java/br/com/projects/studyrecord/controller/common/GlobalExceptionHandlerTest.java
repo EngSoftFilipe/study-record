@@ -2,6 +2,7 @@ package br.com.projects.studyrecord.controller.common;
 
 import br.com.projects.studyrecord.exceptions.StudySessionAlreadyExistsException;
 import br.com.projects.studyrecord.exceptions.StudySessionNotFoundException;
+import br.com.projects.studyrecord.exceptions.UserAlreadyExistsException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -38,5 +39,18 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
         assertEquals(409, response.getBody().getStatus());
         assertEquals("Já existe uma sessão registrada nesta data.", response.getBody().getDetail());
+    }
+
+    @Test
+    @DisplayName("Deve transformar o usuário já existente em 409 com a mensagem da exceção")
+    void shouldReturnConflictWhenUserAlreadyExists() {
+        UserAlreadyExistsException exception =
+                new UserAlreadyExistsException("Não foi possível concluir o cadastro com esses dados.");
+
+        ResponseEntity<ProblemDetail> response = handler.handleUserAlreadyExists(exception);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals(409, response.getBody().getStatus());
+        assertEquals("Não foi possível concluir o cadastro com esses dados.", response.getBody().getDetail());
     }
 }
