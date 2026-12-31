@@ -2,6 +2,7 @@ package br.com.projects.studyrecord.controller.common;
 
 import br.com.projects.studyrecord.exceptions.StudySessionAlreadyExistsException;
 import br.com.projects.studyrecord.exceptions.StudySessionNotFoundException;
+import br.com.projects.studyrecord.exceptions.UserAlreadyExistsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(StudySessionAlreadyExistsException.class)
     public ResponseEntity<ProblemDetail> handleStudySessionAlreadyExists(StudySessionAlreadyExistsException e){
+        return buildProblem(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<ProblemDetail> handleUserAlreadyExists(UserAlreadyExistsException e){
         return buildProblem(HttpStatus.CONFLICT, e.getMessage());
     }
 
